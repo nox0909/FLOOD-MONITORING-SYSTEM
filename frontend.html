@@ -406,6 +406,56 @@
                     <li>Organize flood reports by barangay zone.</li>
                     <li>Provide an overview of reported flood water levels.</li>
                 </ul>
+                <h3>Total Flood Reports</h3>
+    <p>Formula:</p>
+    <p><strong>Total Reports = Count(R)</strong></p>
+    <p>
+        Where R represents the collection of all
+        submitted flood reports.
+    </p>
+    <h3>Flood Water Level Classification</h3>
+    <p>
+        The system filters the reports according
+        to their recorded water levels.
+    </p>
+    <ul>
+        <li>Ankle-deep = Count(Ankle-deep Reports)</li>
+        <li>Knee-deep = Count(Knee-deep Reports)</li>
+        <li>Waist-deep = Count(Waist-deep Reports)</li>
+    </ul>
+    <h3>Mathematical Relationship</h3>
+    <p>
+        <strong>
+            Total Reports = Ankle-deep +
+            Knee-deep + Waist-deep
+        </strong>
+    </p>
+    <h3>4. Algorithm Process</h3>
+    <ol>
+        <li>Receive the flood report from the user.</li>
+        <li>Validate the required information.</li>
+        <li>Generate a unique report ID.</li>
+        <li>Store the report in local storage.</li>
+        <li>Count all submitted reports.</li>
+        <li>Filter reports by water level.</li>
+        <li>Calculate the count for each category.</li>
+        <li>Update the dashboard statistics.</li>
+        <li>Display the recorded flood reports.</li>
+    </ol>
+    <h3>Sample Computation</h3>
+    <p>Suppose the system receives the following reports:</p>
+    <ul>
+        <li>Ankle-deep = 5</li>
+        <li>Knee-deep = 3</li>
+        <li>Waist-deep = 2</li>
+    </ul>
+    <p>
+        <strong>Total Reports = 5 + 3 + 2 = 10</strong>
+    </p>
+    <p>
+        Therefore, the dashboard will display
+        a total of 10 submitted flood reports.
+    </p>
             </div>
             <div class="notice">
                 This is a frontend prototype. It is not connected

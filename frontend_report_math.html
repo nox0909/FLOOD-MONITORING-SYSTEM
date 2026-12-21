@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barangay Flood Monitoring System</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --orange: #FE6700; --lime: #4E1100; --red: #FF3434; --dark: #0F180C; --maroon: #850A0A; --bg: #F5F5F1; --white: #FFFFFF; --text: #242820; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: 'Lora', Georgia, serif; background: var(--bg); color: var(--text); }
+        header { background: var(--dark); color: white; padding: 23px 18px; border-bottom: 6px solid var(--orange); }
+        header h1 { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 24px; font-weight: 800; }
+        header p { margin: 8px 0 0; color: #E1E1D9; font-size: 13px; }
+        .color-strip { display: flex; height: 7px; }
+        .color-strip span { flex: 1; }
+        nav { display: flex; overflow-x: auto; gap: 7px; padding: 12px; background: white; border-bottom: 1px solid #ddd; }
+        nav button { flex-shrink: 0; padding: 11px 14px; border: 0; border-radius: 4px; background: #E9EAE5; color: var(--dark); font-family: 'Lora', Georgia, serif; font-size: 12px; font-weight: 700; }
+        nav button.active { background: var(--orange); color: white; }
+        main { max-width: 950px; margin: auto; padding: 17px; }
+        .page { display: none; }
+        .page.active { display: block; }
+        h2 { font-family: 'Playfair Display', Georgia, serif; color: var(--dark); margin-top: 8px; font-size: 25px; }
+        h3 { font-family: 'Playfair Display', Georgia, serif; color: var(--dark); }
+        .subtitle { color: #666; font-size: 14px; line-height: 1.7; }
+        .card { background: white; border: 1px solid #E2E3DC; border-radius: 6px; padding: 17px; margin: 13px 0; }
+        .card h3 { margin-top: 0; }
+        .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px; }
+        .stat { background: white; padding: 16px; border-radius: 5px; border-left: 5px solid var(--orange); }
+        .stat:nth-child(2) { border-left-color: var(--lime); }
+        .stat:nth-child(3) { border-left-color: var(--red); }
+        .stat:nth-child(4) { border-left-color: var(--maroon); }
+        .stat small { color: #666; }
+        .stat strong { display: block; font-family: 'Playfair Display', Georgia, serif; font-size: 27px; margin-top: 7px; color: var(--dark); }
+        label { display: block; font-weight: bold; margin: 14px 0 6px; font-size: 14px; }
+        input,
+        select,
+        textarea { width: 100%; padding: 12px; border: 1px solid #C9CCC4; border-radius: 4px; background: white; font-family: 'Lora', Georgia, serif; font-size: 14px; color: var(--text); }
+        textarea { min-height: 85px; resize: vertical; }
+        .primary-btn { margin-top: 16px; padding: 13px 18px; width: 100%; background: var(--dark); color: white; border: none; border-radius: 4px; font-family: 'Lora', Georgia, serif; font-size: 14px; font-weight: bold; }
+        .primary-btn:active { background: var(--maroon); }
+        .secondary-btn { padding: 10px 13px; border: none; border-radius: 4px; background: var(--orange); color: white; font-family: 'Lora', Georgia, serif; font-weight: bold; }
+        .report { border: 1px solid #ddd; border-left: 5px solid var(--orange); padding: 13px; margin: 12px 0; background: white; border-radius: 4px; }
+        .report h3 { margin: 0 0 8px; }
+        .report p { margin: 6px 0; font-size: 13px; line-height: 1.5; }
+        .empty { padding: 20px; text-align: center; color: #777; background: white; border-radius: 5px; }
+        .notice { background: #FFF0E6; border-left: 5px solid var(--orange); padding: 12px; font-size: 12px; line-height: 1.7; }
+        footer { margin-top: 30px; padding: 20px; text-align: center; color: #666; font-size: 12px; line-height: 1.7; }
+        [hidden] { display: none !important; }
+        button { cursor: pointer; }
+        button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+        .login-card { max-width: 440px; margin: 40px auto; }
+        .login-card h2 { margin-bottom: 8px; }
+        .error-message { color: #850A0A; font-size: 13px; font-weight: bold; }
+        nav { flex-wrap: wrap; align-items: center; }
+        .account { margin-left: auto; display: flex; align-items: center; gap: 9px; }
+        .account span { font-size: 12px; color: var(--dark); font-weight: bold; }
+        #logoutButton { background: var(--dark); color: white; }
+        @media (min-width: 650px) {
+            .stats { grid-template-columns: repeat(4, 1fr); }
+            main { padding: 25px; }
+            header { padding: 25px; }
+        }
+
+
+        .math-overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+        .math-tile { background: var(--bg); border-left: 4px solid var(--orange); border-radius: 4px; padding: 12px; min-width: 0; }
+        .math-tile small { color: #666; line-height: 1.4; display: block; }
+        .math-tile strong { display: block; font-family: 'Playfair Display', Georgia, serif; font-size: 24px; margin-top: 6px; overflow-wrap: anywhere; }
+        .math-formula { padding: 10px 12px; background: var(--bg); border-radius: 4px; overflow-wrap: anywhere; line-height: 1.6; font-weight: bold; }
+        .math-steps { font-size: 13px; line-height: 1.6; margin: 7px 0 0; overflow-wrap: anywhere; }
+        .scenario-preview { margin-top: 16px; }
+        .scenario-code { display: inline-block; font-size: 12px; font-weight: bold; color: var(--dark); background: #FFF0E6; border: 1px solid #F2D8C3; border-radius: 4px; padding: 4px 8px; margin-bottom: 5px; }
+        .confirmation { margin-top: 12px; padding: 12px; background: #EAF3E3; border-left: 4px solid #3D6D35; border-radius: 4px; line-height: 1.5; }
+        .review-controls { max-width: 280px; margin: 8px 0 16px; }
+        @media (max-width: 420px) { .math-overview { grid-template-columns: 1fr; } }
+    </style>
+
+
+</head>
+
+<body>
+    <header>
+        <h1>BARANGAY FLOOD MONITORING</h1>
+        <p>Flood Reporting and Monitoring System</p>
+    </header>
+    <div class="color-strip">
+        <span style="background:#FE6700"></span>
+        <span style="background:#4E1100"></span>
+        <span style="background:#FF3434"></span>
+        <span style="background:#0F180C"></span>
+        <span style="background:#850A0A"></span>
+    </div>
+    <!-- Login screen -->
+    <main id="loginScreen">
+        <div class="card login-card">
+            <h2>Log In</h2>
+            <p class="subtitle">Sign in to the Barangay Flood Monitoring System.</p>
+            <form id="loginForm">
+                <label for="username">Username</label>
+                <input id="username" type="text" autocomplete="username" placeholder="Enter username" required>
+                <label for="password">Password</label>
+                <input id="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
+                <p id="loginError" class="error-message" role="alert" hidden></p>
+                <button class="primary-btn" type="submit">Log In</button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Navigation changes according to the logged-in account. -->
+    <nav id="appNav" hidden>
+        <button data-page="dashboard" data-role="both" onclick="showPage('dashboard')">Dashboard</button>
+        <button data-page="about" data-role="both" onclick="showPage('about')">About</button>
+        <button data-page="submit" data-role="user" onclick="showPage('submit')">Submit Report</button>
+        <button data-page="reports" data-role="admin" onclick="showPage('reports')">Flood Reports</button>
+        <div class="account">
+            <span id="accountLabel"></span>
+            <button id="logoutButton" type="button" onclick="logout()">Log Out</button>
+        </div>
+    </nav>
+
+    <main id="appContent" hidden>
+        <section id="dashboard" class="page">
+            <h2>Dashboard</h2>
+            <p class="subtitle">Welcome to the Barangay Flood Monitoring System.</p>
+
+            <!-- Resident dashboard: no report information -->
+            <div id="residentDashboard" hidden>
+                <div class="card">
+                    <h3>Welcome, Resident!</h3>
+                    <p>Help your community by submitting flood information in your area.</p>
+                    <button class="primary-btn" onclick="showPage('submit')">
+                        Submit a Flood Report
+                    </button>
+                </div>
+            </div>
+
+            <!-- Administrator dashboard: read-only report statistics -->
+            <div id="adminDashboard" hidden>
+                <div class="stats">
+                    <div class="stat">
+                        <small>Total Reports</small>
+                        <strong id="totalReports">0</strong>
+                    </div>
+                    <div class="stat">
+                        <small>Ankle-deep</small>
+                        <strong id="ankleCount">0</strong>
+                    </div>
+                    <div class="stat">
+                        <small>Knee-deep</small>
+                        <strong id="kneeCount">0</strong>
+                    </div>
+                    <div class="stat">
+                        <small>Waist-deep</small>
+                        <strong id="waistCount">0</strong>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Flood Scenario Monitoring</h3>
+                    <p class="subtitle">Fundamental Counting Principle: flood levels × rain intensities × barangay zones.</p>
+                    <div class="math-overview">
+                        <div class="math-tile">
+                            <small>Possible scenario types</small>
+                            <strong id="possibleScenarios">—</strong>
+                            <p class="math-steps" id="possibleFormula"></p>
+                        </div>
+                        <div class="math-tile">
+                            <small>Distinct scenario types reported</small>
+                            <strong id="observedScenarios">—</strong>
+                            <p class="math-steps" id="observedFormula"></p>
+                        </div>
+                    </div>
+                    <p class="subtitle">Repeated reports can share a scenario code. The three-category model treats the same flood-rain-zone pattern as one type, regardless of the city entered.</p>
+                </div>
+                <div class="card">
+                    <h3>Latest Reports</h3>
+                    <div id="recentReports"></div>
+                    <button class="primary-btn" onclick="showPage('reports')">
+                        View Flood Reports
+                    </button>
+                </div>
+                <div class="notice">
+                    Statistics are based on submitted demo reports,
+                    not real-time flood monitoring data.
+                </div>
+            </div>
+        </section>
+        <section id="submit" class="page">
+            <h2>Submit Flood Report</h2>
+            <p class="subtitle">Enter the available flood information below.</p>
+            <div class="card">
+                <form id="reportForm">
+                    <label for="resident">Resident Name</label>
+                    <input id="resident" type="text" placeholder="Enter your name" required>
+                    <label for="city">City</label>
+                    <input id="city" type="text" placeholder="Enter city" required>
+                    <label for="zone">Barangay Zone</label>
+                    <select id="zone" required>
+                        <option value="">Select zone</option>
+                        <option>Zone 1</option>
+                        <option>Zone 2</option>
+                        <option>Zone 3</option>
+                    </select>
+                    <label for="water">Flood Water Level</label>
+                    <select id="water" required>
+                        <option value="">Select water level</option>
+                        <option>Ankle-deep</option>
+                        <option>Knee-deep</option>
+                        <option>Waist-deep</option>
+                    </select>
+                    <label for="rain">Rain Intensity</label>
+                    <select id="rain" required>
+                        <option value="">Select rain intensity</option>
+                        <option>Light</option>
+                        <option>Moderate</option>
+                        <option>Heavy</option>
+                    </select>
+                    <label for="details">Additional Information</label>
+                    <textarea id="details" placeholder="Enter additional details (optional)"></textarea>
+                    <div class="notice scenario-preview" aria-live="polite">
+                        <strong>Flood scenario</strong>
+                        <p id="scenarioPreview" style="margin:5px 0 0"></p>
+                    </div>
+                    <button class="primary-btn" type="submit">
+                        Submit Report
+                    </button>
+                    <p id="reportFeedback" class="confirmation" role="status" hidden></p>
+                </form>
+            </div>
+        </section>
+        <section id="reports" class="page">
+            <h2>Flood Reports</h2>
+            <p class="subtitle">Review submitted reports. Administrator access is read-only.</p>
+            <div class="card">
+                <h3>Review Report Arrangements</h3>
+                <p class="subtitle">Calculated using the actual number of saved reports. Choose how many distinct reports to review together.</p>
+                <p><strong id="reviewAvailable">0</strong> available reports (n)</p>
+                <div class="review-controls">
+                    <label for="reviewCount">Reports to select or order (r)</label>
+                    <input id="reviewCount" type="number" value="2" min="0" step="1">
+                </div>
+                <div class="math-overview" aria-live="polite">
+                    <div class="math-tile">
+                        <small>Combinations — unordered review groups</small>
+                        <strong id="combinationTotal">0</strong>
+                        <p class="math-steps" id="combinationSteps"></p>
+                    </div>
+                    <div class="math-tile">
+                        <small>Permutations — ordered review sequences</small>
+                        <strong id="permutationTotal">0</strong>
+                        <p class="math-steps" id="permutationSteps"></p>
+                    </div>
+                </div>
+                <p class="error-message" id="reviewError" role="alert" hidden></p>
+                <p class="subtitle">Each stored report is a distinct item, even when reports share the same scenario. These are possible review groups and orders, not an assessment of actual emergency priority.</p>
+            </div>
+            <h3>Submitted Reports</h3>
+            <div id="allReports"></div>
+
+        </section>
+        <section id="about" class="page">
+            <h2>About the System</h2>
+            <div class="card">
+                <h3>Barangay Flood Monitoring System</h3>
+                <p>
+                    The Barangay Flood Monitoring System is a student
+                    project prototype designed to organize flood reports
+                    and demonstrate flood information management.
+                </p>
+                <h3>Objectives</h3>
+                <ul>
+                    <li>Allow users to submit flood reports.</li>
+                    <li>Allow administrators to view recorded flood information.</li>
+                    <li>Organize flood reports by city and barangay zone.</li>
+                    <li>Provide an overview of reported flood water levels.</li>
+                </ul>
+                <h3>Total Flood Reports</h3>
+    <p>Formula:</p>
+    <p><strong>Total Reports = Count(R)</strong></p>
+    <p>
+        Where R represents the collection of all
+        submitted flood reports.
+    </p>
+    <h3>Flood Water Level Classification</h3>
+    <p>
+        The system filters the reports according
+        to their recorded water levels.
+    </p>
+    <ul>
+        <li>Ankle-deep = Count(Ankle-deep Reports)</li>
+        <li>Knee-deep = Count(Knee-deep Reports)</li>
+        <li>Waist-deep = Count(Waist-deep Reports)</li>
+    </ul>
+    <h3>Mathematical Relationship</h3>
+    <p>
+        <strong>
+            Total Reports = Ankle-deep +
+            Knee-deep + Waist-deep
+        </strong>
+    </p>
+    <h3>Report Processing Algorithm</h3>
+    <ol>
+        <li>Receive the flood report from the user.</li>
+        <li>Validate the required information.</li>
+        <li>Generate a unique report ID.</li>
+        <li>Compute its flood-rain-zone scenario code using the multiplication rule.</li>
+        <li>Store the report and its scenario code in local storage.</li>
+        <li>Count all submitted reports.</li>
+        <li>Filter reports by water level.</li>
+        <li>Calculate the count for each category.</li>
+        <li>Update the dashboard statistics.</li>
+        <li>Count the distinct scenario types present in the reports.</li>
+        <li>Calculate possible unordered groups and ordered sequences for the administrator's chosen review size.</li>
+        <li>Display the recorded flood reports.</li>
+    </ol>
+    <h3>Sample Computation</h3>
+    <p>Suppose the system receives the following reports:</p>
+    <ul>
+        <li>Ankle-deep = 5</li>
+        <li>Knee-deep = 3</li>
+        <li>Waist-deep = 2</li>
+    </ul>
+    <p>
+        <strong>Total Reports = 5 + 3 + 2 = 10</strong>
+    </p>
+    <p>
+        Therefore, the dashboard will display
+        a total of 10 submitted flood reports.
+    </p>
+            </div>
+            <div class="card">
+                <h3>Fundamental Counting Principle</h3>
+                <p>For independent categories whose choices can be freely combined, the total number of possible outcomes is the product of their numbers of choices.</p>
+                <p>In this system, f = number of flood levels, r = number of rain intensity categories, and z = number of barangay zones.</p>
+                <div class="math-formula">Total scenarios = f × r × z = 3 × 3 × 3 = 27</div>
+                <p>When a resident chooses a flood level, rain intensity and zone, the system identifies one of these 27 scenario types. It numbers them in flood-level, rainfall and zone order, starting at 1.</p>
+                <p>For example, Knee-deep (second flood level), Moderate (second intensity), Zone 2 (second zone) is scenario S14. Two reports can have the same scenario code while remaining separate reports.</p>
+                <p class="subtitle">City is saved as location information but is not a factor in this three-category scenario model. Twenty-seven possible scenarios does not mean twenty-seven actual flood reports.</p>
+            </div>
+            <div class="card">
+                <h3>Permutation and Combination</h3>
+                <p>Let n be the actual number of distinct saved report records and r be the number the administrator wants to review. A combination counts selections where order does not matter; a permutation counts arrangements where order matters.</p>
+                <div class="math-formula">
+                    C(n, r) = n! / [r!(n − r)!]<br>
+                    P(n, r) = n! / (n − r)!
+                </div>
+                <p>If three reports have been submitted and two are selected for review:</p>
+                <ul>
+                    <li>C(3, 2) = (3 × 2) / (2 × 1) = 3 unordered review groups.</li>
+                    <li>P(3, 2) = 3 × 2 = 6 ordered review sequences.</li>
+                </ul>
+                <p>These totals are recalculated from the actual saved reports. A new submitted report changes n. The administrator can change r on the Flood Reports page.</p>
+                <p>Inputs must be whole numbers greater than or equal to zero. When r &gt; n, both results are zero, and when r = 0, both equal one.</p>
+            </div>
+            <div class="notice">
+                This is a frontend prototype. It is not connected
+                to actual flood monitoring sensors, live weather
+                services, or a shared online database.
+                Reports are stored locally in this browser. Demo accounts
+                only simulate role-based access; they are not real authentication.
+                Never use this prototype for private or actual emergency reports.
+            </div>
+        </section>
+    </main>
+    <footer>
+        Barangay Flood Monitoring System<br>
+        Student Project Prototype
+    </footer>
+
+    <script>
+        // DEMO ONLY: In a real system, accounts and authorization belong on
+        // a server. Never hard-code real credentials in frontend JavaScript.
+        const accounts = [
+            { username: "user", password: "user123", role: "user" },
+            { username: "admin", password: "admin123", role: "admin" }
+        ];
+
+        // A fresh page load requires login again.
+        let currentUser = null;
+        let reports = [];
+
+        function loadReports() {
+            try {
+                const stored = JSON.parse(localStorage.getItem("floodReports"));
+                if (stored !== null && !Array.isArray(stored)) return false;
+                reports = stored || [];
+                return true;
+            } catch (error) {
+                reports = [];
+                return false;
+            }
+        }
+
+        function saveReports(nextReports) {
+            try {
+                localStorage.setItem("floodReports", JSON.stringify(nextReports));
+                reports = nextReports;
+                return true;
+            } catch (error) {
+                alert("Unable to save reports in this browser.");
+                return false;
+            }
+        }
+
+        document.getElementById("loginForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+            const loginError = document.getElementById("loginError");
+
+            // Find the role assigned to the matching account.
+            const account = accounts.find(a =>
+                a.username === username && a.password === password);
+
+            if (!account) {
+                loginError.textContent = "Incorrect username or password.";
+                loginError.hidden = false;
+                document.getElementById("password").value = "";
+                return;
+            }
+
+            currentUser = { username: account.username, role: account.role };
+            this.reset();
+            loginError.hidden = true;
+
+            document.getElementById("loginScreen").hidden = true;
+            document.getElementById("appNav").hidden = false;
+            document.getElementById("appContent").hidden = false;
+            document.getElementById("accountLabel").textContent =
+                currentUser.role === "admin" ? "Administrator" : "Resident";
+
+            // Only show the navigation buttons available to the role.
+            document.querySelectorAll("nav [data-role]").forEach(button => {
+                button.hidden = button.dataset.role !== "both" &&
+                                button.dataset.role !== currentUser.role;
+            });
+
+            showPage("dashboard");
+        });
+
+        function logout() {
+            currentUser = null;
+            reports = [];
+
+            document.getElementById("appContent").hidden = true;
+            document.getElementById("appNav").hidden = true;
+            document.getElementById("loginScreen").hidden = false;
+            document.getElementById("accountLabel").textContent = "";
+            document.getElementById("loginForm").reset();
+            document.getElementById("loginError").hidden = true;
+            document.getElementById("reportForm").reset();
+            document.getElementById("reportFeedback").hidden = true;
+            document.getElementById("reportFeedback").textContent = "";
+            document.getElementById("reviewCount").value = "2";
+            clearReportMath();
+            updateScenarioPreview();
+
+            // Remove rendered report information when an admin signs out.
+            document.getElementById("allReports").replaceChildren();
+            document.getElementById("recentReports").replaceChildren();
+            ["totalReports", "ankleCount", "kneeCount", "waistCount"].forEach(id => {
+                document.getElementById(id).textContent = "0";
+            });
+            document.querySelectorAll(".page").forEach(page => {
+                page.classList.remove("active");
+            });
+            document.getElementById("username").focus();
+        }
+
+        function showPage(pageId) {
+            if (!currentUser) return;
+
+            // In this prototype, residents submit and admins only review.
+            const allowedPages = currentUser.role === "admin"
+                ? ["dashboard", "reports", "about"]
+                : ["dashboard", "submit", "about"];
+
+            if (!allowedPages.includes(pageId)) return;
+
+            document.getElementById("residentDashboard").hidden =
+                currentUser.role !== "user";
+
+            document.getElementById("adminDashboard").hidden =
+                currentUser.role !== "admin";
+
+            document.querySelectorAll(".page").forEach(page => {
+                page.classList.toggle("active", page.id === pageId);
+            });
+
+            document.querySelectorAll("nav [data-page]").forEach(button => {
+                button.classList.toggle("active", button.dataset.page === pageId);
+            });
+
+            if (currentUser.role === "user" && pageId === "submit") {
+                updateScenarioPreview();
+            }
+
+            if (currentUser.role === "admin" && pageId !== "about") {
+                if (!loadReports()) {
+                    document.getElementById("allReports").textContent =
+                        "Unable to load saved reports.";
+                    document.getElementById("recentReports").textContent =
+                        "Unable to load saved reports.";
+                    ["totalReports", "ankleCount", "kneeCount", "waistCount"].forEach(id => {
+                        document.getElementById(id).textContent = "—";
+                    });
+                    clearReportMath();
+                    document.getElementById("reviewError").textContent = "Unable to load stored reports.";
+                    document.getElementById("reviewError").hidden = false;
+                    return;
+                }
+                updateDashboard();
+                displayReports();
+                updateReportMath();
+            }
+        }
+
+        document.getElementById("reportForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            if (!currentUser || currentUser.role !== "user") return;
+
+            const resident = document.getElementById("resident").value.trim();
+            if (!resident) {
+                alert("Please enter a resident name.");
+                return;
+            }
+
+            const city = document.getElementById("city").value.trim();
+            if (!city) {
+                alert("Please enter a city.");
+                return;
+            }
+
+            // Classify this exact flood-level, rain-intensity and zone combination.
+            const scenario = getFloodScenario(
+                document.getElementById("water").value,
+                document.getElementById("rain").value,
+                document.getElementById("zone").value
+            );
+
+            if (!scenario) {
+                alert("Select a valid flood level, rain intensity and zone.");
+                return;
+            }
+
+            const report = {
+                id: Date.now(),
+                scenarioCode: scenario.code,
+                scenarioNumber: scenario.number,
+                scenarioTotal: scenario.total,
+                city: city,
+                resident: resident,
+                zone: document.getElementById("zone").value,
+                water: document.getElementById("water").value,
+                rain: document.getElementById("rain").value,
+                details: document.getElementById("details").value.trim(),
+                date: new Date().toLocaleString()
+            };
+
+            // Read existing entries first so the latest saved reports are kept.
+            if (!loadReports()) {
+                alert("Unable to load saved reports. No data was changed.");
+                return;
+            }
+            if (!saveReports([report, ...reports])) return;
+            reports = [];
+            this.reset();
+            const feedback = document.getElementById("reportFeedback");
+            feedback.textContent = "Flood report submitted successfully! " +
+                scenario.code + " — scenario " + scenario.number + " of " + scenario.total + ".";
+            feedback.hidden = false;
+            showPage("submit");
+        });
+
+        function updateDashboard() {
+            if (!currentUser || currentUser.role !== "admin") return;
+            document.getElementById("totalReports").textContent = reports.length;
+            document.getElementById("ankleCount").textContent =
+                reports.filter(r => r.water === "Ankle-deep").length;
+            document.getElementById("kneeCount").textContent =
+                reports.filter(r => r.water === "Knee-deep").length;
+            document.getElementById("waistCount").textContent =
+                reports.filter(r => r.water === "Waist-deep").length;
+            const recent = document.getElementById("recentReports");
+            if (reports.length === 0) {
+                recent.innerHTML = '<div class="empty">No reports submitted yet.</div>';
+                return;
+            }
+            recent.innerHTML = reports.slice(0, 3).map(r => `
+ <div class="report">
+ <h3>${escapeHTML(r.zone)}</h3>
+ <span class="scenario-code">${escapeHTML(reportScenarioLabel(r))}</span>
+ <p><strong>City:</strong> ${escapeHTML(r.city || "Not specified")}</p>
+ <p>Water Level: ${escapeHTML(r.water)}</p>
+ <p>Date: ${escapeHTML(r.date)}</p>
+ </div>
+ `).join("");
+        }
+
+        function displayReports() {
+            if (!currentUser || currentUser.role !== "admin") return;
+            const container = document.getElementById("allReports");
+            if (reports.length === 0) {
+                container.innerHTML = '<div class="empty">No flood reports available.</div>';
+                return;
+            }
+            container.innerHTML = reports.map(r => `
+ <div class="report">
+ <h3>${escapeHTML(r.zone)}</h3>
+ <span class="scenario-code">${escapeHTML(reportScenarioLabel(r))}</span>
+ <p><strong>City:</strong> ${escapeHTML(r.city || "Not specified")}</p>
+ <p><strong>Resident:</strong> ${escapeHTML(r.resident)}</p>
+ <p><strong>Water Level:</strong> ${escapeHTML(r.water)}</p>
+ <p><strong>Rain:</strong> ${escapeHTML(r.rain)}</p>
+ <p><strong> Date:</strong> ${escapeHTML(r.date)}</p>
+ <p><strong> Details:</strong> ${escapeHTML(r.details ||
+                "None")}</p>
+ </div>
+ `).join("");
+        }
+
+
+        // FIRST CONCEPT: FUNDAMENTAL COUNTING PRINCIPLE
+        function CountFloodCombinations(floodCount, rainCount, zoneCount) {
+            if (![floodCount, rainCount, zoneCount].every(
+                count => Number.isSafeInteger(count) && count > 0
+            )) {
+                throw new Error("All category counts must be positive integers.");
+            }
+            return floodCount * rainCount * zoneCount;
+        }
+
+        // The available categories come directly from the submission form.
+        function categoryOptions(id) {
+            return Array.from(document.getElementById(id).options)
+                .map(option => option.value)
+                .filter(value => value !== "");
+        }
+
+        function getScenarioCategories() {
+            return {
+                floodLevels: categoryOptions("water"),
+                rainLevels: categoryOptions("rain"),
+                zones: categoryOptions("zone")
+            };
+        }
+
+        function getFloodScenario(water, rain, zone) {
+            const categories = getScenarioCategories();
+            const f = categories.floodLevels.length;
+            const r = categories.rainLevels.length;
+            const z = categories.zones.length;
+
+            const fIndex = categories.floodLevels.indexOf(water);
+            const rIndex = categories.rainLevels.indexOf(rain);
+            const zIndex = categories.zones.indexOf(zone);
+            if (fIndex < 0 || rIndex < 0 || zIndex < 0) return null;
+
+            const total = CountFloodCombinations(f, r, z);
+
+            // Assign a one-to-one scenario number from the Cartesian product.
+            // Every valid flood-rain-zone combination has its own number.
+            const number = (fIndex * r + rIndex) * z + zIndex + 1;
+
+            return {
+                number: number,
+                total: total,
+                code: "S" + String(number).padStart(String(total).length, "0")
+            };
+        }
+
+        function updateScenarioPreview() {
+            const categories = getScenarioCategories();
+            const f = categories.floodLevels.length;
+            const r = categories.rainLevels.length;
+            const z = categories.zones.length;
+            const total = CountFloodCombinations(f, r, z);
+            const scenario = getFloodScenario(
+                document.getElementById("water").value,
+                document.getElementById("rain").value,
+                document.getElementById("zone").value
+            );
+
+            document.getElementById("scenarioPreview").textContent = scenario
+                ? scenario.code + " — scenario " + scenario.number + " of " + total +
+                  " (" + f + " × " + r + " × " + z + " possible combinations)."
+                : "Select flood level, rain intensity and zone. There are " + total +
+                  " possible scenario types (" + f + " × " + r + " × " + z + ").";
+        }
+
+        function reportScenarioLabel(report) {
+            // Derive a type for legacy reports that predate scenario numbering.
+            // The type displayed is based on the currently configured form categories.
+            const scenario = getFloodScenario(report.water, report.rain, report.zone);
+            return scenario
+                ? scenario.code + " · Scenario " + scenario.number + " of " + scenario.total
+                : "Scenario not classified";
+        }
+
+        // SECOND CONCEPT: PERMUTATION AND COMBINATION
+        function ComputeReportArrangements(totalItems, selectedItems, countType) {
+            if (!Number.isSafeInteger(totalItems) || !Number.isSafeInteger(selectedItems) ||
+                totalItems < 0 || selectedItems < 0) {
+                throw new Error("Counts must be non-negative whole numbers.");
+            }
+
+            if (!["PERMUTATION", "COMBINATION"].includes(countType)) {
+                throw new Error("Invalid counting type.");
+            }
+
+            if (selectedItems > totalItems) return 0n;
+
+            // Protect the browser from excessive computations.
+            if (selectedItems > 1000) {
+                throw new Error("This prototype supports selecting up to 1,000 reports.");
+            }
+
+            // Use BigInt to preserve exact counts, even for large products.
+            let permutation = 1n;
+            for (let i = 0; i < selectedItems; i++) {
+                permutation *= BigInt(totalItems - i);
+            }
+
+            if (countType === "PERMUTATION") {
+                return permutation;
+            }
+
+            let rFactorial = 1n;
+            for (let i = 2; i <= selectedItems; i++) {
+                rFactorial *= BigInt(i);
+            }
+
+            return permutation / rFactorial;
+        }
+
+        function formatCount(value) {
+            return value.toLocaleString("en-US");
+        }
+
+        function updateReportMath() {
+            if (!currentUser || currentUser.role !== "admin") return;
+
+            const categories = getScenarioCategories();
+            const f = categories.floodLevels.length;
+            const r = categories.rainLevels.length;
+            const z = categories.zones.length;
+            const total = CountFloodCombinations(f, r, z);
+
+            // Each different pattern counts once, even when multiple residents report it.
+            const observed = new Set();
+            for (const report of reports) {
+                const scenario = getFloodScenario(report.water, report.rain, report.zone);
+                if (scenario) observed.add(scenario.code);
+            }
+
+            document.getElementById("possibleScenarios").textContent = formatCount(total);
+            document.getElementById("possibleFormula").textContent =
+                f + " × " + r + " × " + z + " = " + total;
+            document.getElementById("observedScenarios").textContent = formatCount(observed.size);
+            document.getElementById("observedFormula").textContent =
+                observed.size + " of " + total + " types represented in saved reports";
+
+            updateReviewCounts();
+        }
+
+        function productTerms(n, r) {
+            if (r === 0) return "1";
+            if (r <= 8) {
+                return Array.from({ length: r }, (_, i) => n - i).join(" × ");
+            }
+            return n + " × " + (n - 1) + " × … × " + (n - r + 1);
+        }
+
+        function factorialTerms(r) {
+            if (r <= 1) return "1";
+            if (r <= 8) {
+                return Array.from({ length: r }, (_, i) => r - i).join(" × ");
+            }
+            return r + " × " + (r - 1) + " × … × 1";
+        }
+
+        function updateReviewCounts() {
+            if (!currentUser || currentUser.role !== "admin") return;
+
+            // n is not a sample value. It always comes from the saved reports.
+            const n = reports.length;
+            const raw = document.getElementById("reviewCount").value.trim();
+            const r = Number(raw);
+            const error = document.getElementById("reviewError");
+            document.getElementById("reviewAvailable").textContent = formatCount(n);
+            error.hidden = true;
+
+            try {
+                if (raw === "" || !Number.isSafeInteger(r) || r < 0) {
+                    throw new Error("Enter a non-negative whole number for r.");
+                }
+
+                const permutations = ComputeReportArrangements(n, r, "PERMUTATION");
+                const combinations = ComputeReportArrangements(n, r, "COMBINATION");
+
+                document.getElementById("permutationTotal").textContent = formatCount(permutations);
+                document.getElementById("combinationTotal").textContent = formatCount(combinations);
+
+                if (r > n) {
+                    document.getElementById("permutationSteps").textContent =
+                        "P(" + n + ", " + r + ") = 0; not enough reports.";
+                    document.getElementById("combinationSteps").textContent =
+                        "C(" + n + ", " + r + ") = 0; not enough reports.";
+                } else {
+                    document.getElementById("permutationSteps").textContent =
+                        "P(" + n + ", " + r + ") = " + productTerms(n, r) +
+                        " = " + formatCount(permutations);
+                    document.getElementById("combinationSteps").textContent =
+                        "C(" + n + ", " + r + ") = (" + productTerms(n, r) +
+                        ") / (" + factorialTerms(r) + ") = " + formatCount(combinations);
+                }
+            } catch (ex) {
+                document.getElementById("permutationTotal").textContent = "—";
+                document.getElementById("combinationTotal").textContent = "—";
+                document.getElementById("permutationSteps").textContent = "";
+                document.getElementById("combinationSteps").textContent = "";
+                error.textContent = ex.message;
+                error.hidden = false;
+            }
+        }
+
+        function clearReportMath() {
+            ["possibleScenarios", "observedScenarios", "reviewAvailable",
+             "permutationTotal", "combinationTotal"].forEach(id => {
+                document.getElementById(id).textContent = "—";
+            });
+            ["possibleFormula", "observedFormula", "permutationSteps",
+             "combinationSteps", "reviewError"].forEach(id => {
+                document.getElementById(id).textContent = "";
+            });
+            document.getElementById("reviewError").hidden = true;
+        }
+
+        // Live update while a resident chooses categories.
+        ["water", "rain", "zone"].forEach(id => {
+            document.getElementById(id).addEventListener("change", function () {
+                document.getElementById("reportFeedback").hidden = true;
+                updateScenarioPreview();
+            });
+        });
+
+        // Change the review size without creating or modifying a report.
+        document.getElementById("reviewCount").addEventListener("input", function () {
+            if (!currentUser || currentUser.role !== "admin") return;
+            if (!loadReports()) {
+                clearReportMath();
+                document.getElementById("reviewError").textContent = "Unable to load stored reports.";
+                document.getElementById("reviewError").hidden = false;
+                return;
+            }
+            updateReportMath();
+        });
+
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, function (char) {
+                return {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                }[char];
+            });
+        }
+
+    </script>
+</body>
+
+</html>
